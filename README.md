@@ -37,4 +37,4 @@ Contributions are welcome, provided they do not make the architecture any more s
 
 ## License
 
-LICENSE
+Licensed under the [GNU v2](LICENSE).
