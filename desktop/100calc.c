@@ -32,6 +32,7 @@
 #define TIMER_PRESS  1
 #define TIMER_STATUS 2
 #define WM_APP_DONE  (WM_APP + 1)
+#define IDI_APP_ICON 1
 
 /* ── small helpers ───────────────────────────────────────────────────────── */
 
@@ -1476,6 +1477,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdLine, int nShow) {
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW);
     wc.hbrBackground = CreateSolidBrush(COL_BG);
     wc.lpszClassName = L"100CalcWnd";
+
+    /* Application icon (desktop/100calc.ico, compiled in as resource ID 1). */
+    HICON hIconBig = (HICON)LoadImageW(hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+                                       GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR);
+    HICON hIconSmall = (HICON)LoadImageW(hInst, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+                                         GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR);
+    wc.hIcon = hIconBig;
+    wc.hIconSm = hIconSmall;
     RegisterClassExW(&wc);
 
     DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
@@ -1490,6 +1499,9 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdLine, int nShow) {
 
     HWND hwnd = CreateWindowExW(0, L"100CalcWnd", L"100Calc", style, x, y, ww, wh, NULL, NULL, hInst, NULL);
     if (!hwnd) return 1;
+
+    if (hIconBig) SendMessageW(hwnd, WM_SETICON, ICON_BIG, (LPARAM)hIconBig);
+    if (hIconSmall) SendMessageW(hwnd, WM_SETICON, ICON_SMALL, (LPARAM)hIconSmall);
 
     ShowWindow(hwnd, nShow);
 

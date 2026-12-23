@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Icon/100calc-icon.png" width="260" alt="100Calc logo">
+</p>
+
 # 100Calc
 
 100 Calc is an experimental calculator application built using 100 different programming languages.
@@ -132,8 +136,11 @@ Install any missing compiler or interpreter (or unpack a portable build into the
 ## Repository layout
 
 ```
-100calc.exe                  prebuilt native desktop app (Windows x64, ~80 KB)
+100calc.exe                  prebuilt native desktop app (Windows x64) with the app icon embedded
+Icon/100calc-icon.png        application logo, also used as the exe/window icon and README logo
 desktop/100calc.c            Win32/GDI shell: flat 3-colour UI, keypad, panels, random engine pick
+desktop/100calc.ico          multi-size Windows icon (16-256 px) made from Icon/100calc-icon.png
+desktop/100calc.rc           icon resource script compiled into 100calc.exe by windres
 desktop/registry.gen.h       generated table of the 100 cells (from engines/registry.mjs)
 engines/registry.mjs         single source of truth: id, name, file, kind, runtime, phrase, comments
 engines/NNN_slug.ext         100 cells (84 engines + 16 message cells)
@@ -167,7 +174,7 @@ The bridge is also the only thing shared with the dev tooling (`npm run verify` 
 npm run build
 ```
 
-This regenerates `desktop/registry.gen.h`, finds `gcc` on `PATH` or in the portable toolchain folders, and builds a static ~80 KB `100calc.exe` (`-O2 -mwindows -static -s -lgdi32 -luser32`). The build itself needs no Node packages.
+This regenerates `desktop/registry.gen.h`, finds `gcc` and `windres` on `PATH` or in the portable toolchain folders, compiles the icon resource (`desktop/100calc.rc` + `desktop/100calc.ico`), and builds a static `100calc.exe` (`-O2 -mwindows -static -s -lgdi32 -luser32 -ldwmapi`). The build itself needs no Node packages. If you replace `Icon/100calc-icon.png`, regenerate the icon with a quick sharp + png-to-ico conversion into `desktop/100calc.ico` (multi-size 16/24/32/48/64/128/256 px) before building.
 
 ## Honest notes
 

@@ -3,6 +3,8 @@
 //   node scripts/build.mjs
 // Needs a MinGW-w64 gcc (on PATH or in one of the portable toolchain folders
 // that scripts/lib/runtimes.mjs knows about, e.g. %LOCALAPPDATA%\100calc-toolchains).
+// The application icon (desktop/100calc.ico, made from Icon/100calc-icon.png)
+// is compiled in with windres when available.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +21,21 @@ if (!gcc) {
   process.exit(1);
 }
 
+// Compile the icon resource (desktop/100calc.rc + desktop/100calc.ico) to a COFF object.
+const rcFile = path.join(ROOT, 'desktop', '100calc.rc');
+const icoFile = path.join(ROOT, 'desktop', '100calc.ico');
+const windres = findBin('windres');
+const resObj = path.join(ROOT, '.cache', '100calc.res.o');
+const extraObjs = [];
+if (windres && fs.existsSync(rcFile) && fs.existsSync(icoFile)) {
+  fs.mkdirSync(path.join(ROOT, '.cache'), { recursive: true });
+  const r = spawnSync(windres, ['-O', 'coff', '-o', resObj, rcFile], { stdio: 'inherit', env: toolchainEnv(), cwd: path.join(ROOT, 'desktop') });
+  if (r.status !== 0) { console.error('windres failed'); process.exit(r.status || 1); }
+  extraObjs.push(resObj);
+} else {
+  console.warn('windres / desktop/100calc.rc not found - building without the embedded icon resource');
+}
+
 const out = path.join(ROOT, '100calc.exe');
 const args = [
   '-O2', '-std=c99', '-mwindows', '-static', '-s',
@@ -26,6 +43,7 @@ const args = [
   '-finput-charset=UTF-8', '-fexec-charset=UTF-8',
   '-o', out,
   path.join(ROOT, 'desktop', '100calc.c'),
+  ...extraObjs,
   '-lgdi32', '-luser32', '-ldwmapi'
 ];
 console.log(`gcc: ${gcc}`);
@@ -35,4 +53,4 @@ if (res.status !== 0) {
   process.exit(res.status || 1);
 }
 const size = fs.statSync(out).size;
-console.log(`built ${path.relative(ROOT, out)} (${(size / 1024).toFixed(0)} KB)`);
+console.log(`built ${path.relative(ROOT, out)} (${(size / 1024).toFixed(0)} KB)${extraObjs.length ? ' with app icon' : ''}`);
