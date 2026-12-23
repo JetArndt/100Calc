@@ -1,0 +1,43 @@
+/* 100Calc cell 057 - PL/I library cell: parse a decimal and apply an operator. */
+CALC: PROCEDURE (SA, OP, SB, RES) RETURNS (BIT(1));
+  DCL (SA, SB) CHAR(*) VAR, OP CHAR(1), (A, B, RES) FLOAT BIN(53);
+  IF ^(PARSE(SA, A) & PARSE(SB, B)) THEN RETURN('0'B);
+  IF OP = '+' THEN RES = A + B;
+  ELSE IF OP = '-' THEN RES = A - B;
+  ELSE IF OP = '*' THEN RES = A * B;
+  ELSE IF OP = '/' THEN DO;
+    IF B = 0 THEN RETURN('0'B);
+    RES = A / B;
+  END;
+  ELSE IF OP = '^' THEN DO;
+    IF A < 0 THEN RETURN('0'B);
+    IF (A = 0) & (B <= 0) THEN RETURN('0'B);
+    IF A = 0 THEN RES = 0;
+    ELSE RES = EXP(B * LOG(A));
+  END;
+  ELSE RETURN('0'B);
+  IF (RES ^= RES) | (ABS(RES) > 1.0E308) THEN RETURN('0'B);
+  RETURN('1'B);
+
+PARSE: PROCEDURE (S, V) RETURNS (BIT(1));
+  DCL S CHAR(*) VAR, V FLOAT BIN(53), CH CHAR(1), SCALE FLOAT BIN(53), (I, N, NEG, DIGITS, DOTS) FIXED BIN(31);
+  N = LENGTH(S); NEG = 0; DIGITS = 0; DOTS = 0; V = 0; SCALE = 1;
+  IF N = 0 THEN RETURN('0'B); I = 1;
+  CH = SUBSTR(S, 1, 1);
+  IF (CH = '+') | (CH = '-') THEN DO; I = 2; IF CH = '-' THEN NEG = 1; END;
+  DO WHILE I <= N;
+    CH = SUBSTR(S, I, 1);
+    IF CH = '.' THEN DOTS = DOTS + 1;
+    ELSE IF VERIFY(CH, '0123456789') = 0 THEN DO;
+      V = V * 10 + (CODE(CH) - CODE('0'));
+      DIGITS = DIGITS + 1;
+      IF DOTS > 0 THEN SCALE = SCALE * 10;
+    END;
+    ELSE RETURN('0'B);
+    IF DOTS > 1 THEN RETURN('0'B); I = I + 1;
+  END;
+  IF DIGITS = 0 THEN RETURN('0'B); V = V / SCALE; IF NEG = 1 THEN V = -V;
+  RETURN('1'B);
+END PARSE;
+
+END CALC;

@@ -1,0 +1,41 @@
+# 100Calc ALGOL 68 engine (Algol 68 Genie): reads "a op b", prints the result or ERR. #
+BEGIN
+  STRING line; INT pos; REAL a := 0, b := 0, r := 0; CHAR sym := " "; BOOL ok := TRUE;
+  read((line, newline));
+  pos := LWB line;
+  PROC skip blanks = (REF INT p) VOID: BEGIN
+    BOOL more := TRUE;
+    WHILE more DO IF p > UPB line THEN more := FALSE ELIF line[p] = " " OR line[p] = REPR 9 THEN p +:= 1 ELSE more := FALSE FI OD
+  END;
+  PROC parse number = (REF INT p, REF REAL value) VOID: BEGIN
+    REAL v := 0, scale := 1, sign := 1; INT dots := 0, digits := 0; BOOL more := TRUE;
+    skip blanks(p);
+    IF p <= UPB line THEN IF line[p] = "+" OR line[p] = "-" THEN IF line[p] = "-" THEN sign := -1 FI; p +:= 1 FI FI;
+    WHILE more DO IF p > UPB line THEN more := FALSE ELIF line[p] = "." THEN dots +:= 1; p +:= 1 ELIF line[p] >= "0" AND line[p] <= "9" THEN digits +:= 1; v := v * 10 + (ABS line[p] - ABS "0"); IF dots > 0 THEN scale *:= 10 FI; p +:= 1 ELSE more := FALSE FI OD;
+    IF digits = 0 OR dots > 1 THEN ok := FALSE ELSE value := sign * v / scale FI
+  END;
+  parse number(pos, a);
+  skip blanks(pos);
+  INT sym pos := pos;
+  BOOL scanning := TRUE;
+  WHILE scanning DO IF pos > UPB line THEN scanning := FALSE ELIF line[pos] = " " OR line[pos] = REPR 9 THEN scanning := FALSE ELSE pos +:= 1 FI OD;
+  INT sym len := pos - sym pos;
+  parse number(pos, b);
+  skip blanks(pos);
+  IF pos <= UPB line THEN ok := FALSE FI;
+  IF ok AND sym len /= 1 THEN ok := FALSE FI;
+  IF ok THEN sym := line[sym pos] FI;
+  IF ok THEN
+    IF sym = "+" THEN r := a + b
+    ELIF sym = "-" THEN r := a - b
+    ELIF sym = "*" THEN r := a * b
+    ELIF sym = "/" THEN IF b = 0 THEN ok := FALSE ELSE r := a / b FI
+    ELIF sym = "^" THEN
+      IF a < 0 THEN
+        IF ABS b < 1.0E15 THEN IF b = ENTIER b THEN r := (ABS a) ** b * (IF (ENTIER b) MOD 2 = 1 THEN -1 ELSE 1 FI) ELSE ok := FALSE FI ELSE ok := FALSE FI
+      ELIF a = 0 AND b < 0 THEN ok := FALSE
+      ELSE r := a ** b FI
+    ELSE ok := FALSE FI
+  FI;
+  IF ok AND r = r AND ABS r < 1.0E308 THEN printf(($g(0, 15)l$, r)) ELSE print(("ERR", newline)) FI
+END

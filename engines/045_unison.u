@@ -1,0 +1,44 @@
+-- 100Calc Unison library cell: pure parsing and evaluation.
+
+parseNumber : Text -> Optional Float
+parseNumber text =
+  go : [Char] -> Float -> Float -> Nat -> Nat -> Boolean -> Optional Float
+  go chars sign value scale digits dots seenSign =
+    match chars with
+      [] ->
+        if Nat.eq digits 0 || Nat.gt dots 1 then None else Some (sign Float.* value Float./ scale)
+      head +: tail ->
+        n = Char.toNat head
+        if Nat.eq n 46 then go tail sign value scale digits (dots Nat.+ 1) seenSign
+        else if (Nat.eq n 45 || Nat.eq n 43) && Boolean.not seenSign && Nat.eq digits 0 && Nat.eq dots 0 then go tail (if Nat.eq n 45 then -1.0 else 1.0) value scale digits dots true
+        else if Nat.gt n 47 && Nat.lt n 58 then go tail sign (value Float.* 10.0 Float.+ Nat.toFloat (n Nat.- 48)) (if Nat.gt dots 0 then scale Float.* 10.0 else scale) (digits Nat.+ 1) dots seenSign
+        else None
+  go (Text.toCharList text) 1.0 0.0 1.0 0 0 false
+
+apply : Float -> Text -> Float -> Optional Float
+apply a op b =
+  use Float + - * /
+  raw = match op with
+    "+" -> Some (a + b)
+    "-" -> Some (a - b)
+    "*" -> Some (a * b)
+    "/" -> if Float.eq b 0.0 then None else Some (a / b)
+    "^" ->
+      if Float.lt a 0.0 && Float.lt (Float.abs b) 1.0e15 && Boolean.not (Float.eq (Int.toFloat (Float.truncate b)) b) then None else Some (Float.pow a b)
+    _ -> None
+  match raw with
+    Some r ->
+      if Float.lt (Float.abs r) 1.0e308 then Some r else None
+    None -> None
+
+calc : Text -> Text
+calc line =
+  match Text.words line with
+    [sa, op, sb] ->
+      match (parseNumber sa, parseNumber sb) with
+        (Some a, Some b) ->
+          match apply a op b with
+            Some r -> Float.toText r
+            None -> "ERR"
+        _ -> "ERR"
+    _ -> "ERR"

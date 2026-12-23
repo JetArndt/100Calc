@@ -1,0 +1,19 @@
+{
+  "name": "100calc",
+  "version": "1.0.0",
+  "description": "A small native Windows calculator whose arithmetic core is written 100 times, once in each of 100 languages, with every cell given an equal share.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/launch.mjs",
+    "balance": "node scripts/balance.mjs",
+    "balance:check": "node scripts/balance.mjs --check",
+    "verify": "node scripts/verify.mjs",
+    "docs": "node scripts/docs.mjs",
+    "test": "node scripts/balance.mjs --check && node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}
